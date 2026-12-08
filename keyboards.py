@@ -7,10 +7,10 @@ from storage import STATUSES
 from ui import format_duration
 
 REQUEST_TYPES = {
-    "call_staff": ("🙋 Xizmat so'rovi", "Xizmat"),
-    "check_client": ("👀 Mijozga qarang", "Mijoz"),
-    "product_order": ("📦 Tovar buyurtma", "Buyurtma"),
-    "info": ("ℹ️ Savol", "Savol"),
+    "call_staff": ("🙋 Запрос обслуживания", "Сервис"),
+    "check_client": ("👀 Подойдите к клиенту", "Клиент"),
+    "product_order": ("📦 Заказ товара", "Заказ"),
+    "info": ("ℹ️ Вопрос", "Вопрос"),
 }
 
 INSTANT_TYPES = frozenset({"call_staff", "check_client"})
@@ -22,17 +22,17 @@ def _lbl(icon: str, text: str) -> str:
 
 def main_menu() -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
-    kb.button(text=_lbl("🙋", "Xizmat ko'rsating"), callback_data="req:call_staff")
-    kb.button(text=_lbl("👀", "Mijozga qarang"), callback_data="req:check_client")
-    kb.button(text=_lbl("📦", "Tovar buyurtma"), callback_data="req:product_order")
-    kb.button(text=_lbl("ℹ️", "Savol"), callback_data="req:info")
+    kb.button(text=_lbl("🙋", "Обслужите"), callback_data="req:call_staff")
+    kb.button(text=_lbl("👀", "Подойдите к клиенту"), callback_data="req:check_client")
+    kb.button(text=_lbl("📦", "Заказ товара"), callback_data="req:product_order")
+    kb.button(text=_lbl("ℹ️", "Вопрос"), callback_data="req:info")
     kb.adjust(2, 1)
     return kb.as_markup()
 
 
 def back_menu() -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
-    kb.button(text=_lbl("◀️", "Asosiy menyu"), callback_data="menu")
+    kb.button(text=_lbl("◀️", "Главное меню"), callback_data="menu")
     kb.adjust(1)
     return kb.as_markup()
 
@@ -43,13 +43,13 @@ def group_actions(order_id: int, order: dict, viewer_id: int | None = None) -> I
     _ = viewer_id  # guruhda klaviatura hammaga bir xil
 
     if status == "yangi":
-        kb.button(text=_lbl("👷", "Men xizmat ko'rsataman"), callback_data=f"act:{order_id}:band")
-        kb.button(text=_lbl("❌", "Rad etish"), callback_data=f"act:{order_id}:rad")
+        kb.button(text=_lbl("👷", "Я обслуживаю"), callback_data=f"act:{order_id}:band")
+        kb.button(text=_lbl("❌", "Отклонить"), callback_data=f"act:{order_id}:rad")
         kb.adjust(2)
     elif status == "jarayonda":
-        kb.button(text=_lbl("➕", "Qo'shilaman"), callback_data=f"act:{order_id}:qoshil")
-        kb.button(text=_lbl("✔️", "Xizmat tugadi"), callback_data=f"act:{order_id}:tugadi")
-        kb.button(text=_lbl("❌", "Rad etish"), callback_data=f"act:{order_id}:rad")
+        kb.button(text=_lbl("➕", "Присоединяюсь"), callback_data=f"act:{order_id}:qoshil")
+        kb.button(text=_lbl("✔️", "Обслуживание завершено"), callback_data=f"act:{order_id}:tugadi")
+        kb.button(text=_lbl("❌", "Отклонить"), callback_data=f"act:{order_id}:rad")
         kb.adjust(2, 1)
     else:
         label = STATUSES.get(status, status)
@@ -62,8 +62,8 @@ def group_actions(order_id: int, order: dict, viewer_id: int | None = None) -> I
 
 def report_menu() -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
-    kb.button(text=_lbl("📊", "Bugun"), callback_data="report:today")
-    kb.button(text=_lbl("👷", "Xodimlar"), callback_data="report:staff")
-    kb.button(text=_lbl("📈", "Umumiy"), callback_data="report:all")
+    kb.button(text=_lbl("📊", "Сегодня"), callback_data="report:today")
+    kb.button(text=_lbl("👷", "Сотрудники"), callback_data="report:staff")
+    kb.button(text=_lbl("📈", "Итого"), callback_data="report:all")
     kb.adjust(3)
     return kb.as_markup()

@@ -19,10 +19,10 @@ _DB_BOOT = bootstrap_persistence(
 DB_NAME = _DB_BOOT["db_path"]
 
 STATUSES = {
-    "yangi": "🆕 Yangi",
-    "jarayonda": "🔄 Xizmatda",
-    "bajarildi": "✔️ Bajarildi",
-    "rad": "❌ Rad etildi",
+    "yangi": "🆕 Новый",
+    "jarayonda": "🔄 В работе",
+    "bajarildi": "✔️ Выполнено",
+    "rad": "❌ Отклонено",
 }
 
 

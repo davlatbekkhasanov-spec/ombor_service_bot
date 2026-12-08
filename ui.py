@@ -46,7 +46,7 @@ def _format_clock(total_sec: int) -> str:
 
 
 def format_duration(order: dict) -> str:
-    """Xizmat vaqtini o'qish — soniya aniq, daqiqa emas."""
+    """Xizmat vaqtini o'qish — сек aniq, мин emas."""
     sec = order.get("service_seconds")
     if sec is None and order.get("service_minutes") is not None:
         sec = int(order["service_minutes"]) * 60
@@ -55,17 +55,17 @@ def format_duration(order: dict) -> str:
     if sec is None or sec < 0:
         return "—"
     if sec < 60:
-        return f"{sec} soniya"
+        return f"{sec} сек"
     h, rem = divmod(sec, 3600)
     m, s = divmod(rem, 60)
     parts: list[str] = []
     if h:
-        parts.append(f"{h} soat")
+        parts.append(f"{h} ч")
     if m:
-        parts.append(f"{m} daqiqa")
+        parts.append(f"{m} мин")
     if s:
-        parts.append(f"{s} soniya")
-    return " ".join(parts) if parts else "0 soniya"
+        parts.append(f"{s} сек")
+    return " ".join(parts) if parts else "0 сек"
 
 
 def live_timer_line(since: str | None, label: str) -> str:
@@ -84,8 +84,8 @@ def _elapsed_minutes(assigned_at: str | None) -> int | None:
 
 def welcome_card() -> str:
     return (
-        "🏭 <b>OMBOR XIZMATI</b>\n\n"
-        "Assalomu alaykum! Quyidagi tugmalardan tanlang 👇"
+        "🏭 <b>СКЛАДСКОЕ ОБСЛУЖИВАНИЕ</b>\n\n"
+        "Здравствуйте! Выберите кнопку ниже 👇"
     )
 
 
@@ -96,15 +96,15 @@ def customer_sent(order_id: int) -> str:
 def customer_done(order: dict) -> str:
     staff = _e(order.get("staff_names") or order.get("assigned_to"))
     n = len(order.get("staff") or [])
-    team = f" ({n} xodim)" if n > 1 else ""
+    team = f" ({n} сотр.)" if n > 1 else ""
     return (
-        f"✅  <b>#{order['id']}</b> bajarildi\n"
+        f"✅  <b>#{order['id']}</b> выполнено\n"
         f"👷  {staff}{team}  ·  ⏱  {format_duration(order)}"
     )
 
 
 def customer_rejected(order_id: int) -> str:
-    return f"❌  <b>#{order_id}</b> rad etildi."
+    return f"❌  <b>#{order_id}</b> отклонено."
 
 
 def order_card(order: dict, *, for_group: bool = False, live: bool = False) -> str:
@@ -113,54 +113,54 @@ def order_card(order: dict, *, for_group: bool = False, live: bool = False) -> s
     status = status_label(order["status"])
     lines = [
         f"<b>{_e(order['kind_label'])}</b>  #{order['id']}",
-        f"Holat: {status}",
+        f"Статус: {status}",
     ]
 
     if live and for_group and order["status"] in ("yangi", "jarayonda"):
         lines.append("")
         if order["status"] == "yangi":
-            wait = live_timer_line(order.get("created_at"), "⏳ Kutilyapti")
+            wait = live_timer_line(order.get("created_at"), "⏳ Ожидание")
             if wait:
                 lines.append(wait)
         elif order["status"] == "jarayonda":
-            svc = live_timer_line(order.get("assigned_at"), "⏱ Xizmat vaqti")
+            svc = live_timer_line(order.get("assigned_at"), "⏱ Время обслуживания")
             if svc:
                 lines.append(svc)
             created = _parse_dt(order.get("created_at"))
             assigned = _parse_dt(order.get("assigned_at"))
             if created and assigned:
                 queue_sec = max(0, int((assigned - created).total_seconds()))
-                lines.append(f"⏳ Navbatda kutgan: <b>{_format_clock(queue_sec)}</b>")
+                lines.append(f"⏳ Ждал в очереди: <b>{_format_clock(queue_sec)}</b>")
 
     lines.extend([
         "",
-        f"👤 Mijoz: {_e(order.get('full_name'))}",
+        f"👤 Клиент: {_e(order.get('full_name'))}",
         f"📱 {user_line}  ·  ID <code>{order['user_id']}</code>",
-        f"🕐 Keldi: {_display_dt(order.get('created_at'))}",
+        f"🕐 Пришёл: {_display_dt(order.get('created_at'))}",
     ])
 
     assignee = order.get("staff_names") or order.get("assigned_to")
     if assignee:
         n = len(order.get("staff") or [])
-        label = "Jamoa" if n > 1 else "Xizmat ko'rsatyapti"
+        label = "Команда" if n > 1 else "Обслуживает"
         lines.append(f"👷 {label}: <b>{_e(assignee)}</b>")
         if order["status"] == "jarayonda" and not live:
             elapsed = _elapsed_minutes(order.get("assigned_at"))
             if elapsed is not None:
-                lines.append(f"⏱ Hozir: <b>{elapsed} daqiqa</b>")
+                lines.append(f"⏱ Сейчас: <b>{elapsed} мин</b>")
         if order.get("assigned_at"):
-            lines.append(f"🔗 Band qilindi: {_display_dt(order.get('assigned_at'), with_seconds=False)}")
+            lines.append(f"🔗 Назначено: {_display_dt(order.get('assigned_at'), with_seconds=False)}")
 
-    if order["status"] == "bajarildi":
-        lines.append(f"⏱ Xizmat vaqti: <b>{format_duration(order)}</b>")
+    if order["status"] == "выполнено":
+        lines.append(f"⏱ Время обслуживания: <b>{format_duration(order)}</b>")
         if order.get("finished_at"):
-            lines.append(f"✅ Tugadi: {_display_dt(order.get('finished_at'), with_seconds=False)}")
+            lines.append(f"✅ Завершено: {_display_dt(order.get('finished_at'), with_seconds=False)}")
 
     lines.extend(["", _e(order.get("text"))])
 
     if for_group:
         if order["status"] == "yangi":
-            lines.append("\n<i>👇 Bir xodim «Men xizmat ko'rsataman» deb band qilsin</i>")
+            lines.append("\n<i>👇 Один сотрудник нажмите «Я обслуживаю»</i>")
         elif order["status"] == "jarayonda":
             lines.append("\n<i>👇 Boshqa xodimlar «Qo'shilaman» deb qo'shiladi</i>")
 
@@ -175,7 +175,7 @@ def user_orders_card(rows: list[dict]) -> str:
         extra = ""
         if r["status"] == "jarayonda" and r.get("assigned_to"):
             extra = f"\n   👷 {_e(r['assigned_to'])} xizmat ko'rsatyapti"
-        elif r["status"] == "bajarildi" and (
+        elif r["status"] == "выполнено" and (
             r.get("service_seconds") is not None or r.get("service_minutes") is not None
         ):
             extra = f"\n   ⏱ {format_duration(r)} · 👷 {_e(r.get('assigned_to'))}"
@@ -189,7 +189,7 @@ def user_orders_card(rows: list[dict]) -> str:
 def notify_user_status(order: dict) -> str:
     lines = [
         f"🔔 <b>Ariza #{order['id']}</b>",
-        f"Holat: {status_label(order['status'])}",
+        f"Статус: {status_label(order['status'])}",
         f"{_e(order['kind_label'])}",
         "",
     ]
@@ -197,28 +197,28 @@ def notify_user_status(order: dict) -> str:
         lines.append(f"👷 Xodim: <b>{_e(order['assigned_to'])}</b>")
     if order["status"] == "jarayonda":
         lines.append("Xodim sizga xizmat ko'rsatmoqda...")
-    if order["status"] == "bajarildi":
-        lines.append(f"⏱ Xizmat vaqti: <b>{format_duration(order)}</b>")
-        lines.append("Rahmat! Yana murojaat qiling.")
+    if order["status"] == "выполнено":
+        lines.append(f"⏱ Время обслуживания: <b>{format_duration(order)}</b>")
+        lines.append("Спасибо! Обращайтесь ещё.")
     elif order["status"] == "rad":
-        lines.append("Ariza rad etildi. Qayta yuborishingiz mumkin.")
+        lines.append("Заявка отклонена. Можно отправить снова.")
     else:
-        lines.append("Savollar bo'lsa, ombor guruhiga murojaat qiling.")
+        lines.append("Если есть вопросы — напишите в складскую группу.")
     return "\n".join(lines)
 
 
 def notify_staff_assigned(order: dict) -> str:
     return (
-        f"✅ Siz #{order['id']} ni band qildingiz!\n"
-        f"Mijoz: {_e(order.get('full_name'))}\n\n"
-        "Xizmat tugagach guruhda «Xizmat tugadi» bosing."
+        f"✅ Вы взяли заявку #{order['id']}!\n"
+        f"Клиент: {_e(order.get('full_name'))}\n\n"
+        "Когда закончите — в группе нажмите «Обслуживание завершено»."
     )
 
 
 def notify_staff_completed(order: dict) -> str:
     return (
-        f"✔️ #{order['id']} yakunlandi\n"
-        f"⏱ Siz {format_duration(order)} xizmat ko'rsatdingiz."
+        f"✔️ #{order['id']} завершено\n"
+        f"⏱ Вы обслуживали {format_duration(order)}."
     )
 
 
@@ -229,9 +229,9 @@ def service_done_group_card(order: dict) -> str:
     return (
         f"✅ <b>XIZMAT YAKUNLANDI</b>  #{order['id']}\n"
         f"━━━━━━━━━━━━━━━━━━\n"
-        f"👷 Jamoa{team_line}: <b>{staff}</b>\n"
+        f"👷 Команда{team_line}: <b>{staff}</b>\n"
         f"⏱ Vaqt: <b>{format_duration(order)}</b>\n"
-        f"👤 Mijoz: {_e(order.get('full_name'))}\n"
+        f"👤 Клиент: {_e(order.get('full_name'))}\n"
         f"📦 {_e(order.get('kind_label'))}"
     )
 
@@ -336,7 +336,7 @@ def report_all_card(by_status: dict, recent: list[dict]) -> str:
         "<b>Barcha arizalar (holat):</b>",
     ]
     total = sum(by_status.values())
-    for code in ("yangi", "jarayonda", "bajarildi", "rad"):
+    for code in ("yangi", "jarayonda", "выполнено", "rad"):
         cnt = by_status.get(code, 0)
         if cnt:
             lines.append(f"  {status_label(code)} — {cnt}")
