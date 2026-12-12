@@ -516,7 +516,7 @@ def staff_today_hub_summary(staff_id: int, day: str | None = None) -> str:
     conn.close()
     cnt = int(row["cnt"] or 0) if row else 0
     sec = int(row["total_sec"] or 0) if row else 0
-    return f"Ombor (bugun jami): {cnt} ta, ish vaqti {sec} soniya"
+    return f"Ombor (bugun jami): {cnt} ta"
 
 
 def stats_today() -> dict[str, Any]:
